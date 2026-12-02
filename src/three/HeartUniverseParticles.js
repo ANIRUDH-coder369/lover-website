@@ -14,6 +14,7 @@ const PARTICLE_VERTEX = /* glsl */ `
   uniform float uTime;
   uniform float uPixelRatio;
   uniform float uBeat;
+  uniform float uSizeFactor;
   uniform vec4 uWeights; // x: sanctuary, y: galaxy, z: rain, w: fireworks
   uniform float uForeverWeight;
 
@@ -49,7 +50,7 @@ const PARTICLE_VERTEX = /* glsl */ `
     gl_Position = projectionMatrix * mvPosition;
 
     float twinkle = 0.72 + 0.35 * sin(uTime * 2.4 + aPhase * 6.2831);
-    gl_PointSize = aSize * uPixelRatio * twinkle * (26.0 / max(1.5, -mvPosition.z));
+    gl_PointSize = aSize * uPixelRatio * twinkle * (uSizeFactor / max(1.5, -mvPosition.z));
 
     vColor = aColor * (1.0 + uBeat * 0.32);
     vAlpha = clamp(twinkle * 0.92, 0.25, 1.0);
@@ -90,8 +91,9 @@ const PARTICLE_FRAGMENT = /* glsl */ `
 `;
 
 export class HeartUniverseParticles {
-  constructor(count = 7500) {
+  constructor(count = 7500, { isMobile = false } = {}) {
     this.count = count;
+    this.isMobile = isMobile;
     this.weights = new THREE.Vector4(0, 0, 0, 0);
     this.targetWeights = new THREE.Vector4(0, 0, 0, 0);
     this.foreverWeight = 1;
@@ -247,6 +249,7 @@ export class HeartUniverseParticles {
         uTime: { value: 0 },
         uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) },
         uBeat: { value: 0 },
+        uSizeFactor: { value: this.isMobile ? 16.5 : 25.0 },
         uWeights: { value: this.weights },
         uForeverWeight: { value: this.foreverWeight },
       },

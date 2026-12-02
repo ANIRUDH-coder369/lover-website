@@ -70,11 +70,16 @@ export class YouTubeSongPlayer {
     this.hasError = false;
     this.pendingPlay = false;
     this.isPlaying = false;
+    this._initStarted = false;
 
-    this._init();
+    if (!callbacks.lazy) {
+      this._init();
+    }
   }
 
   async _init() {
+    if (this._initStarted) return;
+    this._initStarted = true;
     try {
       const YT = await loadYouTubeIframeAPI();
       this.player = new YT.Player(this.elementId, {
@@ -145,6 +150,11 @@ export class YouTubeSongPlayer {
 
   play() {
     if (this.hasError) return false;
+    if (!this._initStarted) {
+      this.pendingPlay = true;
+      this._init();
+      return true;
+    }
     if (!this.isReady || !this.player) {
       this.pendingPlay = true;
       return true;

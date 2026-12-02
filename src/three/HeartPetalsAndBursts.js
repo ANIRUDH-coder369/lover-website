@@ -5,20 +5,21 @@ const PETAL_COUNT = 240;
 const BURST_POOL_SIZE = 280;
 
 export class HeartPetalsAndBursts {
-  constructor() {
+  constructor({ isMobile = false } = {}) {
     this.group = new THREE.Group();
     this.mode = 'sanctuary';
     this.dummy = new THREE.Object3D();
     this.tmpColor = new THREE.Color();
+    this.petalCount = isMobile ? 85 : PETAL_COUNT;
+    this.burstPoolSize = isMobile ? 140 : BURST_POOL_SIZE;
 
     const miniGeom = createMiniHeartGeometry(0.11);
-    const petalMat = new THREE.MeshPhysicalMaterial({
+    const petalMat = new THREE.MeshStandardMaterial({
       color: new THREE.Color('#ffffff'),
       emissive: new THREE.Color('#ff2e6a'),
-      emissiveIntensity: 0.42,
-      roughness: 0.22,
-      metalness: 0.18,
-      clearcoat: 0.9,
+      emissiveIntensity: 0.45,
+      roughness: 0.3,
+      metalness: 0.15,
     });
 
     const palette = [
@@ -31,11 +32,11 @@ export class HeartPetalsAndBursts {
     ];
 
     // 1. Ambient floating 3D heart petals
-    this.petalMesh = new THREE.InstancedMesh(miniGeom, petalMat, PETAL_COUNT);
+    this.petalMesh = new THREE.InstancedMesh(miniGeom, petalMat, this.petalCount);
     this.petalMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     this.petals = [];
 
-    for (let i = 0; i < PETAL_COUNT; i++) {
+    for (let i = 0; i < this.petalCount; i++) {
       const p = {
         pos: new THREE.Vector3(
           (Math.random() - 0.5) * 20,
@@ -76,13 +77,13 @@ export class HeartPetalsAndBursts {
     this.burstMesh = new THREE.InstancedMesh(
       miniGeom,
       burstMat,
-      BURST_POOL_SIZE
+      this.burstPoolSize
     );
     this.burstMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     this.bursts = [];
     this.burstCursor = 0;
 
-    for (let i = 0; i < BURST_POOL_SIZE; i++) {
+    for (let i = 0; i < this.burstPoolSize; i++) {
       this.bursts.push({
         active: false,
         pos: new THREE.Vector3(),
@@ -118,7 +119,7 @@ export class HeartPetalsAndBursts {
 
     for (let i = 0; i < count; i++) {
       const slot = this.bursts[this.burstCursor];
-      this.burstCursor = (this.burstCursor + 1) % BURST_POOL_SIZE;
+      this.burstCursor = (this.burstCursor + 1) % this.burstPoolSize;
 
       slot.active = true;
       slot.life = 0;
@@ -176,7 +177,7 @@ export class HeartPetalsAndBursts {
     const isRain = this.mode === 'rain';
     const verticalDir = isRain ? -1.85 : 0.65;
 
-    for (let i = 0; i < PETAL_COUNT; i++) {
+    for (let i = 0; i < this.petalCount; i++) {
       const p = this.petals[i];
       p.pos.y += p.speedY * verticalDir * dt;
       p.pos.x += Math.sin(elapsed * p.swayFreq + p.phase) * p.swayAmp * dt;
@@ -198,7 +199,7 @@ export class HeartPetalsAndBursts {
     this.petalMesh.instanceMatrix.needsUpdate = true;
 
     let anyBurst = false;
-    for (let i = 0; i < BURST_POOL_SIZE; i++) {
+    for (let i = 0; i < this.burstPoolSize; i++) {
       const b = this.bursts[i];
       if (!b.active) continue;
       anyBurst = true;

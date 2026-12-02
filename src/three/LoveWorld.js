@@ -13,6 +13,7 @@ import { HeartFireworks } from './HeartFireworks.js';
 import { PhotoConstellation } from './PhotoConstellation.js';
 import { ProposalScene3D } from './ProposalScene3D.js';
 import { RainSystem } from './RainSystem.js';
+import { heartbeatWaveform } from './heartMath.js';
 
 const CAMERA_PRESETS = {
   forever: {
@@ -56,9 +57,15 @@ export class LoveWorld {
     this.flyTargetPos = null;
     this.flyTargetLook = null;
     this.isFlying = false;
+    this.isPaused = false;
+    this.isMobile =
+      window.innerWidth < 820 ||
+      (navigator.maxTouchPoints > 0 && window.innerWidth < 1024);
 
     this._initRendererAndScene();
-    this._initPostProcessing();
+    if (!this.isMobile) {
+      this._initPostProcessing();
+    }
     this._initLightingAndBackdrop();
     this._initEntities(photos);
     this._initEvents();
@@ -84,18 +91,19 @@ export class LoveWorld {
     const height = window.innerHeight;
     this.pixelRatio = Math.min(
       window.devicePixelRatio || 1,
-      width < 768 ? 1.75 : 2
+      this.isMobile ? 1.25 : 2
     );
 
     this.renderer = new THREE.WebGLRenderer({
       canvas: this.canvas,
-      antialias: true,
+      antialias: !this.isMobile,
       powerPreference: 'high-performance',
     });
     this.renderer.setPixelRatio(this.pixelRatio);
     this.renderer.setSize(width, height);
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.06;
+    this.renderer.toneMappingExposure = this.isMobile ? 1.15 : 1.06;
 
     this.scene = new THREE.Scene();
     this.scene.fog = new THREE.FogExp2('#12061c', 0.018);
@@ -147,12 +155,14 @@ export class LoveWorld {
   }
 
   _initLightingAndBackdrop() {
-    const pmrem = new THREE.PMREMGenerator(this.renderer);
-    const roomEnv = new RoomEnvironment();
-    this.envRT = pmrem.fromScene(roomEnv, 0.04);
-    this.scene.environment = this.envRT.texture;
-    roomEnv.dispose();
-    pmrem.dispose();
+    if (!this.isMobile) {
+      const pmrem = new THREE.PMREMGenerator(this.renderer);
+      const roomEnv = new RoomEnvironment();
+      this.envRT = pmrem.fromScene(roomEnv, 0.04);
+      this.scene.environment = this.envRT.texture;
+      roomEnv.dispose();
+      pmrem.dispose();
+    }
 
     // Twilight indigo-rose starry night sky gradient dome
     const skyGeom = new THREE.SphereGeometry(55, 32, 24);
@@ -187,8 +197,13 @@ export class LoveWorld {
     });
     this.scene.add(new THREE.Mesh(skyGeom, skyMat));
 
-    const ambient = new THREE.AmbientLight('#eed8f2', 0.62);
+    const ambient = new THREE.AmbientLight('#eed8f2', this.isMobile ? 0.78 : 0.62);
     this.scene.add(ambient);
+
+    if (this.isMobile) {
+      const hemi = new THREE.HemisphereLight('#ffe8f2', '#42162e', 0.85);
+      this.scene.add(hemi);
+    }
 
     const moonLight = new THREE.DirectionalLight('#d7e2ff', 1.45);
     moonLight.position.set(6, 9, -8);
@@ -204,26 +219,27 @@ export class LoveWorld {
   }
 
   _initEntities(photos) {
-    this.proposalScene = new ProposalScene3D();
+    const opts = { isMobile: this.isMobile };
+    this.proposalScene = new ProposalScene3D(opts);
     this.scene.add(this.proposalScene.group);
 
-    this.rainSystem = new RainSystem(-1.64);
+    this.rainSystem = new RainSystem(-1.64, opts);
     this.scene.add(this.rainSystem.group);
 
-    this.heroHeart = new HeroHeart();
+    this.heroHeart = new HeroHeart(opts);
     this.scene.add(this.heroHeart.group);
 
-    this.universe = new HeartUniverseParticles(7500);
+    this.universe = new HeartUniverseParticles(this.isMobile ? 2200 : 6500, opts);
     this.scene.add(this.universe.points);
 
-    this.petals = new HeartPetalsAndBursts();
+    this.petals = new HeartPetalsAndBursts(opts);
     this.scene.add(this.petals.group);
 
-    this.fireworks = new HeartFireworks();
+    this.fireworks = new HeartFireworks(opts);
     this.scene.add(this.fireworks.group);
 
-    const maxAniso = this.renderer.capabilities.getMaxAnisotropy();
-    this.gallery = new PhotoConstellation(photos, maxAniso);
+    const maxAniso = this.isMobile ? 2 : this.renderer.capabilities.getMaxAnisotropy();
+    this.gallery = new PhotoConstellation(photos, maxAniso, opts);
     this.scene.add(this.gallery.group);
   }
 
@@ -241,7 +257,7 @@ export class LoveWorld {
       const h = window.innerHeight;
       this.pixelRatio = Math.min(
         window.devicePixelRatio || 1,
-        w < 768 ? 1.75 : 2
+        this.isMobile ? 1.25 : 2
       );
 
       this.camera.fov = this._computeResponsiveFov(w, h);
@@ -250,13 +266,23 @@ export class LoveWorld {
 
       this.renderer.setPixelRatio(this.pixelRatio);
       this.renderer.setSize(w, h);
-      this.composer.setPixelRatio(this.pixelRatio);
-      this.composer.setSize(w, h);
+      if (this.composer) {
+        this.composer.setPixelRatio(this.pixelRatio);
+        this.composer.setSize(w, h);
+      }
 
       this.universe.setPixelRatio(this.pixelRatio);
       this.fireworks.setPixelRatio(this.pixelRatio);
     };
     window.addEventListener('resize', this._onResize);
+
+    this._onVisibility = () => {
+      this.isPaused = document.hidden;
+      if (!this.isPaused) {
+        this.clock.getDelta();
+      }
+    };
+    document.addEventListener('visibilitychange', this._onVisibility);
 
     this._onPointerMove = (e) => {
       const rect = this.canvas.getBoundingClientRect();
@@ -511,25 +537,33 @@ export class LoveWorld {
 
   _animate() {
     requestAnimationFrame(() => this._animate());
+    if (this.isPaused) return;
 
     const dt = Math.min(this.clock.getDelta(), 0.05);
     const elapsed = this.clock.elapsedTime;
 
-    const beat = this.heroHeart.update(dt, elapsed);
+    const beat =
+      this.mode !== 'forever'
+        ? this.heroHeart.update(dt, elapsed)
+        : heartbeatWaveform((elapsed * (68 / 60)) % 1);
     if (this.mode === 'forever') {
       this.proposalScene.update(dt, elapsed, beat);
     }
-    this.rainSystem.update(dt);
+    if (this.rainEnabled) {
+      this.rainSystem.update(dt);
+    }
     this.universe.update(dt, elapsed, beat);
     this.petals.update(dt, elapsed, beat);
     this.fireworks.update(dt);
     this.gallery.update(dt, elapsed, beat);
 
     if (!this.opened) {
-      const targetX = this.pointer.x * 0.42;
-      const targetY = 0.62 + this.pointer.y * 0.22;
-      this.camera.position.x += (targetX - this.camera.position.x) * 0.04;
-      this.camera.position.y += (targetY - this.camera.position.y) * 0.04;
+      if (!this.isMobile) {
+        const targetX = this.pointer.x * 0.42;
+        const targetY = 0.62 + this.pointer.y * 0.22;
+        this.camera.position.x += (targetX - this.camera.position.x) * 0.04;
+        this.camera.position.y += (targetY - this.camera.position.y) * 0.04;
+      }
       this.camera.lookAt(0.05, 0.45, -1.0);
     } else if (this.isFlying && this.flyTargetPos && this.flyTargetLook) {
       const k = 1 - Math.exp(-dt * 4.2);
@@ -547,11 +581,16 @@ export class LoveWorld {
       this.controls.update();
     }
 
-    this.composer.render();
+    if (this.composer && !this.isMobile) {
+      this.composer.render();
+    } else {
+      this.renderer.render(this.scene, this.camera);
+    }
   }
 
   dispose() {
     window.removeEventListener('resize', this._onResize);
+    document.removeEventListener('visibilitychange', this._onVisibility);
     this.canvas.removeEventListener('pointermove', this._onPointerMove);
     this.canvas.removeEventListener('pointerdown', this._onPointerDown);
     this.canvas.removeEventListener('pointerup', this._onPointerUp);

@@ -51,11 +51,13 @@ const MAX_SPARKS = 2400;
 const SPARKS_PER_HEART = 150;
 
 export class HeartFireworks {
-  constructor() {
+  constructor({ isMobile = false } = {}) {
     this.group = new THREE.Group();
     this.autoFire = false;
     this.cooldown = 0.6;
     this.rockets = [];
+    this.hasActiveSparks = false;
+    this.sparksPerHeart = isMobile ? 75 : SPARKS_PER_HEART;
 
     this.positions = new Float32Array(MAX_SPARKS * 3);
     this.velocities = new Float32Array(MAX_SPARKS * 3);
@@ -141,12 +143,12 @@ export class HeartFireworks {
     const sinY = Math.sin(yaw);
     const scale = 3.2 + Math.random() * 1.8;
 
-    for (let i = 0; i < SPARKS_PER_HEART; i++) {
+    for (let i = 0; i < this.sparksPerHeart; i++) {
       const idx = this.cursor;
       this.cursor = (this.cursor + 1) % MAX_SPARKS;
       const i3 = idx * 3;
 
-      const t = (i / SPARKS_PER_HEART) * Math.PI * 2;
+      const t = (i / this.sparksPerHeart) * Math.PI * 2;
       const ring = i % 3 === 0 ? 0.65 : 1.0;
       const hp = sampleHeart2D(t, scale * ring);
       const jitter = (Math.random() - 0.5) * 0.35;
@@ -174,6 +176,9 @@ export class HeartFireworks {
       this.lifetimes[idx] = 1.6 + Math.random() * 0.9;
       this.active[idx] = 1;
     }
+    this.hasActiveSparks = true;
+    this.geometry.attributes.aColor.needsUpdate = true;
+    this.geometry.attributes.aSize.needsUpdate = true;
   }
 
   _spawnTrailSpark(pos, color) {
@@ -198,9 +203,16 @@ export class HeartFireworks {
     this.ages[idx] = 0;
     this.lifetimes[idx] = 0.45;
     this.active[idx] = 1;
+    this.hasActiveSparks = true;
+    this.geometry.attributes.aColor.needsUpdate = true;
+    this.geometry.attributes.aSize.needsUpdate = true;
   }
 
   update(dt) {
+    if (!this.autoFire && this.rockets.length === 0 && !this.hasActiveSparks) {
+      return;
+    }
+
     if (this.autoFire) {
       this.cooldown -= dt;
       if (this.cooldown <= 0) {
@@ -252,10 +264,9 @@ export class HeartFireworks {
       this.alphas[i] = Math.pow(1 - t, 1.45) * twinkle;
     }
 
+    this.hasActiveSparks = dirty;
     if (dirty) {
       this.geometry.attributes.position.needsUpdate = true;
-      this.geometry.attributes.aColor.needsUpdate = true;
-      this.geometry.attributes.aSize.needsUpdate = true;
       this.geometry.attributes.aAlpha.needsUpdate = true;
     }
   }

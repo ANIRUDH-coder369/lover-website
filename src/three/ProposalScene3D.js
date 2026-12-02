@@ -160,7 +160,8 @@ function createScriptTexture({
 }
 
 export class ProposalScene3D {
-  constructor() {
+  constructor({ isMobile = false } = {}) {
+    this.isMobile = isMobile;
     this.group = new THREE.Group();
     this.floorY = -1.65;
     this.flames = [];
@@ -175,6 +176,7 @@ export class ProposalScene3D {
       cardMeshes: [],
     };
 
+    this._glowTex = this._createSoftGlowTexture();
     this._buildBalconyAndFloor();
     this._buildMoonAndCastleVista();
     this._buildCherryBlossomBranch();
@@ -185,19 +187,32 @@ export class ProposalScene3D {
     this._buildRosesAndPetals();
   }
 
+  _createSoftGlowTexture() {
+    const c = document.createElement('canvas');
+    c.width = 64;
+    c.height = 64;
+    const ctx = c.getContext('2d');
+    const g = ctx.createRadialGradient(32, 32, 2, 32, 32, 32);
+    g.addColorStop(0, 'rgba(255, 225, 175, 0.95)');
+    g.addColorStop(0.35, 'rgba(255, 165, 95, 0.45)');
+    g.addColorStop(1, 'rgba(255, 120, 70, 0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 64, 64);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }
+
   _buildBalconyAndFloor() {
-    // Reflective wet marble terrace
+    // Reflective wet marble terrace (lightweight StandardMaterial for fast mobile shading)
     const marbleTex = createMarbleTexture();
-    const floorMat = new THREE.MeshPhysicalMaterial({
+    const floorMat = new THREE.MeshStandardMaterial({
       map: marbleTex,
-      roughness: 0.16,
-      metalness: 0.08,
-      clearcoat: 0.92,
-      clearcoatRoughness: 0.12,
-      envMapIntensity: 1.0,
+      roughness: 0.2,
+      metalness: 0.14,
     });
     const floorMesh = new THREE.Mesh(
-      new THREE.CylinderGeometry(8.8, 9.2, 0.35, 64),
+      new THREE.CylinderGeometry(8.8, 9.2, 0.35, this.isMobile ? 36 : 64),
       floorMat
     );
     floorMesh.position.set(0, this.floorY - 0.175, -0.3);
@@ -413,7 +428,7 @@ export class ProposalScene3D {
     );
     branchGroup.add(mainBranch);
 
-    // 220 Instanced cherry blossom clusters around branch
+    // Instanced cherry blossom clusters around branch
     const blossomGeom = new THREE.DodecahedronGeometry(0.13, 0);
     const blossomMat = new THREE.MeshStandardMaterial({
       color: new THREE.Color('#ffb7d5'),
@@ -421,7 +436,7 @@ export class ProposalScene3D {
       emissiveIntensity: 0.35,
       roughness: 0.65,
     });
-    const blossomCount = 220;
+    const blossomCount = this.isMobile ? 95 : 210;
     const blossoms = new THREE.InstancedMesh(
       blossomGeom,
       blossomMat,
@@ -461,17 +476,15 @@ export class ProposalScene3D {
     ];
 
     const cordMat = new THREE.MeshBasicMaterial({ color: '#ffd9b3' });
-    const glassMat = new THREE.MeshPhysicalMaterial({
+    const glassMat = new THREE.MeshStandardMaterial({
       color: new THREE.Color('#fff1e0'),
-      roughness: 0.08,
-      metalness: 0.05,
-      transmission: 0.6,
+      roughness: 0.18,
+      metalness: 0.12,
       transparent: true,
-      opacity: 0.52,
-      clearcoat: 1.0,
+      opacity: 0.36,
     });
     const coreGlowMat = new THREE.MeshBasicMaterial({
-      color: new THREE.Color(2.4, 1.55, 0.8),
+      color: new THREE.Color(2.2, 1.45, 0.78),
     });
 
     orbSpecs.forEach((spec, idx) => {
@@ -486,22 +499,31 @@ export class ProposalScene3D {
       pivot.add(cord);
 
       const bulb = new THREE.Mesh(
-        new THREE.SphereGeometry(spec.r, 20, 20),
+        new THREE.SphereGeometry(spec.r, 14, 14),
         glassMat
       );
       bulb.position.y = -spec.len;
       pivot.add(bulb);
 
       const filament = new THREE.Mesh(
-        new THREE.SphereGeometry(spec.r * 0.42, 12, 12),
+        new THREE.SphereGeometry(spec.r * 0.42, 10, 10),
         coreGlowMat
       );
       filament.position.y = -spec.len;
       pivot.add(filament);
 
-      const light = new THREE.PointLight('#ffbe7b', 1.8, 5.5, 1.8);
-      light.position.y = -spec.len;
-      pivot.add(light);
+      const orbGlow = new THREE.Sprite(
+        new THREE.SpriteMaterial({
+          map: this._glowTex,
+          transparent: true,
+          opacity: 0.85,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+        })
+      );
+      orbGlow.position.y = -spec.len;
+      orbGlow.scale.setScalar(spec.r * 5.2);
+      pivot.add(orbGlow);
 
       branchGroup.add(pivot);
       this.hangingOrbs.push({ pivot, phase: idx * 1.4 });
@@ -514,20 +536,16 @@ export class ProposalScene3D {
     this.teddyGroup.rotation.y = 0.28;
     this.group.add(this.teddyGroup);
 
-    const furMat = new THREE.MeshPhysicalMaterial({
+    const furMat = new THREE.MeshStandardMaterial({
       color: new THREE.Color('#edd6c0'),
-      bumpMap: createPlushBumpTexture(),
+      bumpMap: this.isMobile ? null : createPlushBumpTexture(),
       bumpScale: 0.025,
-      roughness: 0.92,
-      metalness: 0.0,
-      sheen: 1.0,
-      sheenRoughness: 0.72,
-      sheenColor: new THREE.Color('#fff5eb'),
-    });
-    const muzzleMat = new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color('#f7e7d7'),
       roughness: 0.88,
-      sheen: 0.85,
+      metalness: 0.0,
+    });
+    const muzzleMat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color('#f7e7d7'),
+      roughness: 0.84,
     });
     const darkMat = new THREE.MeshStandardMaterial({
       color: new THREE.Color('#1d0f0d'),
@@ -699,17 +717,15 @@ export class ProposalScene3D {
     // Plush Glowing Red Heart Cushion ("I Love You ♥")
     const plushHeartGeom = createSculptedHeartGeometry({
       scale: 0.52,
-      segU: 28,
-      segT: 64,
+      segU: this.isMobile ? 18 : 28,
+      segT: this.isMobile ? 42 : 64,
       depthRatio: 0.46,
     });
-    const plushHeartMat = new THREE.MeshPhysicalMaterial({
+    const plushHeartMat = new THREE.MeshStandardMaterial({
       color: new THREE.Color('#c80b37'),
       emissive: new THREE.Color('#ff1744'),
       emissiveIntensity: 0.55,
-      roughness: 0.65,
-      sheen: 0.9,
-      sheenColor: new THREE.Color('#ff8aa6'),
+      roughness: 0.55,
     });
     this.teddyHeart = addPart(plushHeartGeom, plushHeartMat, [0, 0.04, 0.58]);
 
@@ -743,21 +759,19 @@ export class ProposalScene3D {
 
     const goldMat = new THREE.MeshStandardMaterial({
       color: new THREE.Color('#ffd089'),
-      metalness: 0.88,
-      roughness: 0.2,
+      emissive: new THREE.Color('#7a4d1a'),
+      emissiveIntensity: this.isMobile ? 0.28 : 0.05,
+      metalness: this.isMobile ? 0.42 : 0.88,
+      roughness: 0.22,
     });
-    const velvetMat = new THREE.MeshPhysicalMaterial({
+    const velvetMat = new THREE.MeshStandardMaterial({
       color: new THREE.Color('#6b061d'),
-      roughness: 0.88,
-      metalness: 0.02,
-      sheen: 1.0,
-      sheenRoughness: 0.6,
-      sheenColor: new THREE.Color('#c92a54'),
+      roughness: 0.85,
+      metalness: 0.04,
     });
-    const innerVelvetMat = new THREE.MeshPhysicalMaterial({
+    const innerVelvetMat = new THREE.MeshStandardMaterial({
       color: new THREE.Color('#8f0b2b'),
-      roughness: 0.92,
-      sheen: 1.0,
+      roughness: 0.88,
     });
 
     const addRingPart = (geom, mat, pos, rot, parent = this.ringStage) => {
@@ -854,17 +868,13 @@ export class ProposalScene3D {
       );
     });
 
-    const diamondMat = new THREE.MeshPhysicalMaterial({
+    const diamondMat = new THREE.MeshStandardMaterial({
       color: new THREE.Color('#eef7ff'),
       emissive: new THREE.Color('#bfe0ff'),
-      emissiveIntensity: 0.75,
-      roughness: 0.02,
-      metalness: 0.1,
-      clearcoat: 1.0,
-      iridescence: 1.0,
-      iridescenceIOR: 2.2,
+      emissiveIntensity: 0.8,
+      roughness: 0.05,
+      metalness: 0.35,
       flatShading: true,
-      envMapIntensity: 2.4,
     });
     this.diamondGem = addRingPart(
       new THREE.OctahedronGeometry(0.14, 1),
@@ -935,7 +945,7 @@ export class ProposalScene3D {
     this.proposalHeartGroup.add(innerContour);
 
     // Sparkler shimmer particles tracing the neon heart
-    const sparkCount = 220;
+    const sparkCount = this.isMobile ? 95 : 220;
     const sparkPos = new Float32Array(sparkCount * 3);
     for (let i = 0; i < sparkCount; i++) {
       const t = (i / sparkCount) * Math.PI * 2;
@@ -1040,17 +1050,16 @@ export class ProposalScene3D {
       [2.95, 0.95],
       [-2.95, -0.95],
     ];
-    const glassMat = new THREE.MeshPhysicalMaterial({
+    const glassMat = new THREE.MeshStandardMaterial({
       color: new THREE.Color('#fff5eb'),
       transparent: true,
-      opacity: 0.32,
-      roughness: 0.08,
-      clearcoat: 1.0,
+      opacity: 0.28,
+      roughness: 0.14,
     });
     const waxMat = new THREE.MeshStandardMaterial({
       color: new THREE.Color('#fff1e6'),
       emissive: new THREE.Color('#ffaa5e'),
-      emissiveIntensity: 0.25,
+      emissiveIntensity: 0.28,
       roughness: 0.75,
     });
     const flameMat = new THREE.MeshBasicMaterial({
@@ -1062,33 +1071,46 @@ export class ProposalScene3D {
       cGroup.position.set(cx, this.floorY, cz);
 
       const glass = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.18, 0.17, 0.44, 18, 1, true),
+        new THREE.CylinderGeometry(0.18, 0.17, 0.44, 14, 1, true),
         glassMat
       );
       glass.position.y = 0.22;
       cGroup.add(glass);
 
       const wax = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.13, 0.13, 0.26, 16),
+        new THREE.CylinderGeometry(0.13, 0.13, 0.26, 12),
         waxMat
       );
       wax.position.y = 0.13;
       cGroup.add(wax);
 
       const flame = new THREE.Mesh(
-        new THREE.ConeGeometry(0.036, 0.11, 10),
+        new THREE.ConeGeometry(0.036, 0.11, 8),
         flameMat
       );
       flame.position.y = 0.31;
       cGroup.add(flame);
 
-      if (idx < 3) {
+      const halo = new THREE.Sprite(
+        new THREE.SpriteMaterial({
+          map: this._glowTex,
+          transparent: true,
+          opacity: 0.78,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+        })
+      );
+      halo.position.y = 0.34;
+      halo.scale.setScalar(0.85);
+      cGroup.add(halo);
+
+      if (!this.isMobile && idx === 1) {
         const light = new THREE.PointLight('#ff9e44', 1.6, 4.8, 1.8);
         light.position.y = 0.38;
         cGroup.add(light);
-        this.flames.push({ flame, light, phase: idx * 1.9 });
+        this.flames.push({ flame, halo, light, phase: idx * 1.9 });
       } else {
-        this.flames.push({ flame, light: null, phase: idx * 1.9 });
+        this.flames.push({ flame, halo, light: null, phase: idx * 1.9 });
       }
       this.group.add(cGroup);
     });

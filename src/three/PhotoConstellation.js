@@ -37,7 +37,8 @@ function sampleEqualArcHeartPoints(count, scale = 5.4) {
 }
 
 export class PhotoConstellation {
-  constructor(photos, maxAnisotropy = 8) {
+  constructor(photos, maxAnisotropy = 8, { isMobile = false } = {}) {
+    this.isMobile = isMobile;
     this.group = new THREE.Group();
     this.photos = photos;
     this.mode = 'forever';
@@ -49,16 +50,16 @@ export class PhotoConstellation {
     this.items = [];
     this.hitMeshes = [];
     this.heartHeartArc = sampleEqualArcHeartPoints(photos.length, 7.6);
+    this._introOrigin = new THREE.Vector3(0, 0, -2.5);
 
     const loader = new THREE.TextureLoader();
     const charmGeom = createMiniHeartGeometry(0.115);
-    const charmMat = new THREE.MeshPhysicalMaterial({
+    const charmMat = new THREE.MeshStandardMaterial({
       color: new THREE.Color('#ff2e63'),
       emissive: new THREE.Color('#ff1744'),
       emissiveIntensity: 0.9,
-      roughness: 0.14,
+      roughness: 0.2,
       metalness: 0.35,
-      clearcoat: 1.0,
     });
 
     const baseHeight = 2.55;
@@ -75,9 +76,9 @@ export class PhotoConstellation {
       const frameMat = new THREE.MeshStandardMaterial({
         color: new THREE.Color('#f4b6c2'),
         emissive: new THREE.Color('#ff3d77'),
-        emissiveIntensity: 0.18,
-        metalness: 0.78,
-        roughness: 0.24,
+        emissiveIntensity: 0.22,
+        metalness: this.isMobile ? 0.35 : 0.78,
+        roughness: 0.26,
       });
       const frameGeom = new THREE.BoxGeometry(
         initialW + 0.2,
@@ -124,14 +125,36 @@ export class PhotoConstellation {
 
       // Load photo texture and adjust aspect ratio once dimensions arrive
       loader.load(photo.src, (tex) => {
-        tex.colorSpace = THREE.SRGBColorSpace;
-        tex.anisotropy = maxAnisotropy;
-        tex.minFilter = THREE.LinearMipmapLinearFilter;
-        photoMat.map = tex;
-        photoMat.needsUpdate = true;
-
         const img = tex.image;
         if (img && img.naturalWidth && img.naturalHeight) {
+          // Downscale 3D texture on mobile to reduce GPU memory & texture stalls
+          if (this.isMobile) {
+            const maxDim = 600;
+            const scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
+            if (scale < 0.95) {
+              const c = document.createElement('canvas');
+              c.width = Math.round(img.naturalWidth * scale);
+              c.height = Math.round(img.naturalHeight * scale);
+              c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+              const mobileTex = new THREE.CanvasTexture(c);
+              mobileTex.colorSpace = THREE.SRGBColorSpace;
+              mobileTex.anisotropy = Math.min(2, maxAnisotropy);
+              mobileTex.minFilter = THREE.LinearMipmapLinearFilter;
+              tex.dispose();
+              photoMat.map = mobileTex;
+            } else {
+              tex.colorSpace = THREE.SRGBColorSpace;
+              tex.anisotropy = Math.min(2, maxAnisotropy);
+              photoMat.map = tex;
+            }
+          } else {
+            tex.colorSpace = THREE.SRGBColorSpace;
+            tex.anisotropy = maxAnisotropy;
+            tex.minFilter = THREE.LinearMipmapLinearFilter;
+            photoMat.map = tex;
+          }
+          photoMat.needsUpdate = true;
+
           const aspect = THREE.MathUtils.clamp(
             img.naturalWidth / img.naturalHeight,
             0.55,
@@ -331,7 +354,7 @@ export class PhotoConstellation {
 
       // Gently pull toward center when intro hasn't opened yet
       if (this.introProgress < 0.995) {
-        item.targetPos.lerp(new THREE.Vector3(0, 0, -2.5), 1 - this.introProgress);
+        item.targetPos.lerp(this._introOrigin, 1 - this.introProgress);
       }
 
       // Freeze subtle drift while viewing a focused photo so reading is effortless

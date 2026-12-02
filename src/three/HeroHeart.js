@@ -35,7 +35,8 @@ const FRESNEL_FRAGMENT = /* glsl */ `
 `;
 
 export class HeroHeart {
-  constructor() {
+  constructor({ isMobile = false } = {}) {
+    this.isMobile = isMobile;
     this.group = new THREE.Group();
     this.beatBpm = 68;
     this.phase = 0;
@@ -55,33 +56,41 @@ export class HeroHeart {
     // 1. Primary Sculpted Ruby-Rose Crystal Heart
     const mainGeom = createSculptedHeartGeometry({
       scale: 1.55,
-      segU: 48,
-      segT: 120,
+      segU: this.isMobile ? 24 : 48,
+      segT: this.isMobile ? 56 : 120,
       depthRatio: 0.54,
     });
-    this.crystalMaterial = new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color('#c90a3d'),
-      emissive: new THREE.Color('#ff1755'),
-      emissiveIntensity: 0.45,
-      roughness: 0.09,
-      metalness: 0.14,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.06,
-      iridescence: 0.72,
-      iridescenceIOR: 1.38,
-      sheen: 0.9,
-      sheenRoughness: 0.25,
-      sheenColor: new THREE.Color('#ffd0dc'),
-      envMapIntensity: 1.35,
-    });
+    this.crystalMaterial = this.isMobile
+      ? new THREE.MeshStandardMaterial({
+          color: new THREE.Color('#d10b40'),
+          emissive: new THREE.Color('#ff1755'),
+          emissiveIntensity: 0.55,
+          roughness: 0.14,
+          metalness: 0.22,
+        })
+      : new THREE.MeshPhysicalMaterial({
+          color: new THREE.Color('#c90a3d'),
+          emissive: new THREE.Color('#ff1755'),
+          emissiveIntensity: 0.45,
+          roughness: 0.09,
+          metalness: 0.14,
+          clearcoat: 1.0,
+          clearcoatRoughness: 0.06,
+          iridescence: 0.72,
+          iridescenceIOR: 1.38,
+          sheen: 0.9,
+          sheenRoughness: 0.25,
+          sheenColor: new THREE.Color('#ffd0dc'),
+          envMapIntensity: 1.35,
+        });
     this.crystalMesh = new THREE.Mesh(mainGeom, this.crystalMaterial);
     this.heartContainer.add(this.crystalMesh);
 
     // 2. Inner Bioluminescent Rose-Gold Core
     const coreGeom = createSculptedHeartGeometry({
       scale: 1.18,
-      segU: 28,
-      segT: 64,
+      segU: this.isMobile ? 14 : 28,
+      segT: this.isMobile ? 32 : 64,
       depthRatio: 0.48,
     });
     this.innerMaterial = new THREE.MeshBasicMaterial({
@@ -97,8 +106,8 @@ export class HeroHeart {
     // 3. Fresnel Aura Shell
     const auraGeom = createSculptedHeartGeometry({
       scale: 1.66,
-      segU: 36,
-      segT: 90,
+      segU: this.isMobile ? 18 : 36,
+      segT: this.isMobile ? 42 : 90,
       depthRatio: 0.56,
     });
     this.auraMaterial = new THREE.ShaderMaterial({
@@ -146,13 +155,12 @@ export class HeroHeart {
     this.group.add(this.orbitGroup);
 
     const miniGeom = createMiniHeartGeometry(0.11);
-    const miniMat = new THREE.MeshPhysicalMaterial({
+    const miniMat = new THREE.MeshStandardMaterial({
       color: new THREE.Color('#ffb3c6'),
       emissive: new THREE.Color('#ff3366'),
       emissiveIntensity: 1.15,
-      roughness: 0.16,
-      metalness: 0.7,
-      clearcoat: 1.0,
+      roughness: 0.2,
+      metalness: 0.65,
     });
 
     const ringConfigs = [

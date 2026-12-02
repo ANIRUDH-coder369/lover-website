@@ -90,6 +90,7 @@ let rainOn = true;
 let musicWanted = false;
 
 const ytPlayer = new YouTubeSongPlayer('yt-player-mount', profile.youtubeUrl, {
+  lazy: true,
   onPlayingChange: (playing) => {
     if (playing && !synth.hasCustomTrack) {
       synth.setExternalSongActive(true);

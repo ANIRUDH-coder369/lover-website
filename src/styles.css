@@ -860,6 +860,23 @@ body {
 
 /* Mobile refinements */
 @media (max-width: 720px) {
+  .brand-cluster,
+  .glass-btn,
+  .chapter-dock,
+  .memory-card,
+  .yt-dock,
+  .interaction-hint,
+  .modal-backdrop {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: rgba(18, 4, 15, 0.86);
+  }
+
+  .glass-btn.primary,
+  .chapter-tab.active {
+    background: linear-gradient(135deg, rgba(255, 46, 99, 0.92), rgba(201, 10, 61, 0.95));
+  }
+
   .hud-top {
     flex-direction: column;
     padding: max(10px, env(safe-area-inset-top)) 12px 6px;

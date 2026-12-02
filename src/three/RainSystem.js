@@ -4,23 +4,25 @@ const RAIN_COUNT = 2000;
 const RIPPLE_COUNT = 48;
 
 export class RainSystem {
-  constructor(floorY = -1.64) {
+  constructor(floorY = -1.64, { isMobile = false } = {}) {
     this.group = new THREE.Group();
     this.floorY = floorY;
     this.enabled = true;
     this.intensity = 1.0; // 1.0 = steady romantic rain, 1.8 = heavy rain mode
+    this.rainCount = isMobile ? 620 : RAIN_COUNT;
+    this.rippleCount = isMobile ? 18 : RIPPLE_COUNT;
 
     this._initStreaks();
     this._initRipples();
   }
 
   _initStreaks() {
-    this.positions = new Float32Array(RAIN_COUNT * 2 * 3);
-    this.speeds = new Float32Array(RAIN_COUNT);
-    this.lengths = new Float32Array(RAIN_COUNT);
+    this.positions = new Float32Array(this.rainCount * 2 * 3);
+    this.speeds = new Float32Array(this.rainCount);
+    this.lengths = new Float32Array(this.rainCount);
     this.windX = -0.75;
 
-    for (let i = 0; i < RAIN_COUNT; i++) {
+    for (let i = 0; i < this.rainCount; i++) {
       this._resetDrop(i, true);
     }
 
@@ -79,14 +81,14 @@ export class RainSystem {
     this.rippleMesh = new THREE.InstancedMesh(
       ringGeom,
       this.rippleMat,
-      RIPPLE_COUNT
+      this.rippleCount
     );
     this.rippleMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
 
     this.ripples = [];
     this.dummy = new THREE.Object3D();
 
-    for (let i = 0; i < RIPPLE_COUNT; i++) {
+    for (let i = 0; i < this.rippleCount; i++) {
       this.ripples.push({
         x: (Math.random() - 0.5) * 10.5,
         z: (Math.random() - 0.5) * 7.2 - 0.2,
@@ -112,7 +114,7 @@ export class RainSystem {
     if (!this.enabled) return;
 
     const windStep = this.windX * dt * this.intensity;
-    for (let i = 0; i < RAIN_COUNT; i++) {
+    for (let i = 0; i < this.rainCount; i++) {
       const idx = i * 6;
       const dy = -this.speeds[i] * dt * this.intensity;
       const len = this.lengths[i] * (0.85 + this.intensity * 0.2);
@@ -134,7 +136,7 @@ export class RainSystem {
     this.rainGeom.attributes.position.needsUpdate = true;
 
     // Update terrace puddle ripples
-    for (let i = 0; i < RIPPLE_COUNT; i++) {
+    for (let i = 0; i < this.rippleCount; i++) {
       const r = this.ripples[i];
       r.age += (dt * this.intensity) / r.duration;
       if (r.age >= 1) {
