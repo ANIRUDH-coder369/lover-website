@@ -33,6 +33,8 @@ const btnBigPhotos = document.getElementById('btn-big-photos');
 const btnLetter = document.getElementById('btn-letter');
 const btnCustomize = document.getElementById('btn-customize');
 const btnRain = document.getElementById('btn-rain');
+const btnTheme = document.getElementById('btn-theme');
+const btnIntroTheme = document.getElementById('btn-intro-theme');
 const btnMusic = document.getElementById('btn-music');
 const btnReset = document.getElementById('btn-reset');
 const chapterTabs = Array.from(document.querySelectorAll('.chapter-tab'));
@@ -88,6 +90,9 @@ let activePhotoIndex = -1;
 let toastTimer = null;
 let rainOn = true;
 let musicWanted = false;
+const THEME_KEY = 'lover_website_theme_v1';
+let currentTheme =
+  localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark';
 
 const ytPlayer = new YouTubeSongPlayer('yt-player-mount', profile.youtubeUrl, {
   lazy: true,
@@ -304,6 +309,39 @@ btnRain.addEventListener('click', () => {
   btnRain.setAttribute('aria-pressed', rainOn ? 'true' : 'false');
   btnRain.textContent = rainOn ? '🌧 Rain: On' : '🌧 Rain: Off';
 });
+
+function applyTheme(theme) {
+  currentTheme = theme === 'light' ? 'light' : 'dark';
+  const isLight = currentTheme === 'light';
+  document.documentElement.dataset.theme = currentTheme;
+  world.setTheme(currentTheme);
+
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) {
+    metaTheme.setAttribute('content', isLight ? '#ffeef4' : '#12030e');
+  }
+
+  const label = isLight ? '🌙 Dark' : '☀ Light';
+  btnTheme.textContent = label;
+  btnTheme.setAttribute('aria-pressed', isLight ? 'true' : 'false');
+  btnIntroTheme.textContent = label;
+
+  try {
+    localStorage.setItem(THEME_KEY, currentTheme);
+  } catch {
+    // Ignore storage issues
+  }
+}
+
+function toggleTheme() {
+  applyTheme(currentTheme === 'light' ? 'dark' : 'light');
+  showToast(
+    currentTheme === 'light' ? 'Light Dawn Mode ♥' : 'Moonlit Dark Mode ♥'
+  );
+}
+
+btnTheme.addEventListener('click', toggleTheme);
+btnIntroTheme.addEventListener('click', toggleTheme);
 
 btnMusic.addEventListener('click', () => {
   if (musicWanted) {
@@ -535,7 +573,8 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
-// Initialize text & live timer
+// Initialize text, theme & live timer
 applyProfileToUI();
+applyTheme(currentTheme);
 updateTogetherClock();
 window.setInterval(updateTogetherClock, 1000);

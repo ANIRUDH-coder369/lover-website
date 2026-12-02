@@ -121,6 +121,13 @@ export class HeartFireworks {
     this.material.uniforms.uPixelRatio.value = Math.min(pr, 2);
   }
 
+  setTheme(isLight) {
+    this.material.blending = isLight
+      ? THREE.NormalBlending
+      : THREE.AdditiveBlending;
+    this.material.needsUpdate = true;
+  }
+
   launchRocket(targetPos) {
     const startX = (targetPos?.x ?? (Math.random() - 0.5) * 11);
     const startY = -5.5;

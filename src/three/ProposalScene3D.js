@@ -206,24 +206,25 @@ export class ProposalScene3D {
   _buildBalconyAndFloor() {
     // Reflective wet marble terrace (lightweight StandardMaterial for fast mobile shading)
     const marbleTex = createMarbleTexture();
-    const floorMat = new THREE.MeshStandardMaterial({
+    this.floorMat = new THREE.MeshStandardMaterial({
       map: marbleTex,
       roughness: 0.2,
       metalness: 0.14,
     });
     const floorMesh = new THREE.Mesh(
       new THREE.CylinderGeometry(8.8, 9.2, 0.35, this.isMobile ? 36 : 64),
-      floorMat
+      this.floorMat
     );
     floorMesh.position.set(0, this.floorY - 0.175, -0.3);
     this.group.add(floorMesh);
 
     // Classical Stone Balustrade along back curve/edge
-    const stoneMat = new THREE.MeshStandardMaterial({
+    this.stoneMat = new THREE.MeshStandardMaterial({
       color: new THREE.Color('#cfc0cf'),
       roughness: 0.65,
       metalness: 0.08,
     });
+    const stoneMat = this.stoneMat;
 
     const railY = this.floorY + 1.05;
     const backZ = -4.2;
@@ -297,34 +298,34 @@ export class ProposalScene3D {
   }
 
   _buildMoonAndCastleVista() {
-    // Full Moon upper right
-    const moonMat = new THREE.MeshBasicMaterial({
+    // Full Moon / Soft Morning Sun upper right
+    this.moonMat = new THREE.MeshBasicMaterial({
       map: createMoonTexture(),
       color: new THREE.Color(1.45, 1.38, 1.55),
     });
-    const moon = new THREE.Mesh(new THREE.SphereGeometry(1.75, 32, 32), moonMat);
+    const moon = new THREE.Mesh(new THREE.SphereGeometry(1.75, 32, 32), this.moonMat);
     moon.position.set(6.5, 4.9, -20);
     this.group.add(moon);
 
-    // Moon atmospheric halo
-    const haloMat = new THREE.MeshBasicMaterial({
+    // Moon/Sun atmospheric halo
+    this.haloMat = new THREE.MeshBasicMaterial({
       color: new THREE.Color('#c8b6ff'),
       transparent: true,
       opacity: 0.16,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
-    const halo = new THREE.Mesh(new THREE.CircleGeometry(3.4, 36), haloMat);
+    const halo = new THREE.Mesh(new THREE.CircleGeometry(3.4, 36), this.haloMat);
     halo.position.set(6.5, 4.9, -20.5);
     this.group.add(halo);
 
-    // Moonlit sea/lake reflection plane behind terrace
-    const lakeMat = new THREE.MeshStandardMaterial({
+    // Moonlit / sunlit sea-lake reflection plane behind terrace
+    this.lakeMat = new THREE.MeshStandardMaterial({
       color: new THREE.Color('#13112b'),
       roughness: 0.22,
       metalness: 0.5,
     });
-    const lake = new THREE.Mesh(new THREE.PlaneGeometry(60, 26), lakeMat);
+    const lake = new THREE.Mesh(new THREE.PlaneGeometry(60, 26), this.lakeMat);
     lake.rotation.x = -Math.PI / 2;
     lake.position.set(0, -3.1, -17);
     this.group.add(lake);
@@ -333,25 +334,27 @@ export class ProposalScene3D {
     const castleGroup = new THREE.Group();
     castleGroup.position.set(6.4, -1.35, -16.5);
 
-    const cliffMat = new THREE.MeshStandardMaterial({
+    this.cliffMat = new THREE.MeshStandardMaterial({
       color: new THREE.Color('#1b122b'),
       roughness: 0.9,
     });
     const cliff = new THREE.Mesh(
       new THREE.CylinderGeometry(2.6, 3.8, 3.4, 12),
-      cliffMat
+      this.cliffMat
     );
     cliff.position.y = -0.5;
     castleGroup.add(cliff);
 
-    const towerMat = new THREE.MeshStandardMaterial({
+    this.towerMat = new THREE.MeshStandardMaterial({
       color: new THREE.Color('#281a3d'),
       roughness: 0.75,
     });
-    const roofMat = new THREE.MeshStandardMaterial({
+    this.roofMat = new THREE.MeshStandardMaterial({
       color: new THREE.Color('#3b2259'),
       roughness: 0.6,
     });
+    const towerMat = this.towerMat;
+    const roofMat = this.roofMat;
     const winMat = new THREE.MeshBasicMaterial({
       color: new THREE.Color(2.0, 1.4, 0.75),
     });
@@ -920,27 +923,29 @@ export class ProposalScene3D {
     this.group.add(this.proposalHeartGroup);
 
     // Twin HDR glowing heart contours
+    this.outerContourMat = new THREE.MeshBasicMaterial({
+      color: new THREE.Color(2.2, 0.55, 1.15),
+      transparent: true,
+      opacity: 0.92,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
     const outerContour = new THREE.Mesh(
       createHeartOutlineGeometry(2.2, 150),
-      new THREE.MeshBasicMaterial({
-        color: new THREE.Color(2.2, 0.55, 1.15),
-        transparent: true,
-        opacity: 0.92,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-      })
+      this.outerContourMat
     );
     this.proposalHeartGroup.add(outerContour);
 
+    this.innerContourMat = new THREE.MeshBasicMaterial({
+      color: new THREE.Color(2.5, 1.7, 2.1),
+      transparent: true,
+      opacity: 0.65,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
     const innerContour = new THREE.Mesh(
       createHeartOutlineGeometry(2.06, 150),
-      new THREE.MeshBasicMaterial({
-        color: new THREE.Color(2.5, 1.7, 2.1),
-        transparent: true,
-        opacity: 0.65,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-      })
+      this.innerContourMat
     );
     this.proposalHeartGroup.add(innerContour);
 
@@ -964,21 +969,19 @@ export class ProposalScene3D {
       'position',
       new THREE.BufferAttribute(sparkPos, 3)
     );
-    const sparkPts = new THREE.Points(
-      this.sparkGeom,
-      new THREE.PointsMaterial({
-        color: new THREE.Color(2.4, 1.35, 1.85),
-        size: 0.085,
-        transparent: true,
-        opacity: 0.9,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-      })
-    );
+    this.sparkPtsMat = new THREE.PointsMaterial({
+      color: new THREE.Color(2.4, 1.35, 1.85),
+      size: 0.085,
+      transparent: true,
+      opacity: 0.9,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const sparkPts = new THREE.Points(this.sparkGeom, this.sparkPtsMat);
     this.proposalHeartGroup.add(sparkPts);
 
-    // Calligraphic "Will You Be Mine Forever? ♥"
-    const proposalTex = createScriptTexture({
+    // Calligraphic "Will You Be Mine Forever? ♥" (dark & light textures for crisp contrast)
+    this.proposalDarkTex = createScriptTexture({
       width: 1024,
       height: 768,
       lines: ['Will You Be', 'Mine Forever?'],
@@ -987,13 +990,23 @@ export class ProposalScene3D {
       color: '#fff6fa',
       glowColor: '#ff529d',
     });
+    this.proposalLightTex = createScriptTexture({
+      width: 1024,
+      height: 768,
+      lines: ['Will You Be', 'Mine Forever?'],
+      drawHeart: true,
+      font: 'italic 700 96px "Cormorant Garamond", Georgia, serif',
+      color: '#9e0b3a',
+      glowColor: '#ffffff',
+    });
+    this.proposalTextMat = new THREE.MeshBasicMaterial({
+      map: this.proposalDarkTex,
+      transparent: true,
+      depthWrite: false,
+    });
     const textPlane = new THREE.Mesh(
       new THREE.PlaneGeometry(3.45, 2.58),
-      new THREE.MeshBasicMaterial({
-        map: proposalTex,
-        transparent: true,
-        depthWrite: false,
-      })
+      this.proposalTextMat
     );
     textPlane.position.set(0, 0.25, 0.08);
     this.proposalHeartGroup.add(textPlane);
@@ -1189,6 +1202,50 @@ export class ProposalScene3D {
       floorPetals.setMatrixAt(i, dummy.matrix);
     }
     this.group.add(floorPetals);
+  }
+
+  setTheme(isLight) {
+    if (isLight) {
+      this.floorMat.color.set('#ffe4ee');
+      this.stoneMat.color.set('#fff2f6');
+      this.moonMat.color.setRGB(1.3, 1.18, 0.96);
+      this.haloMat.color.set('#ffd9b3');
+      this.haloMat.opacity = 0.36;
+      this.lakeMat.color.set('#d4b2d8');
+      this.cliffMat.color.set('#7a5980');
+      this.towerMat.color.set('#966d9e');
+      this.roofMat.color.set('#ba6b96');
+
+      this.outerContourMat.color.set('#d90b42');
+      this.outerContourMat.blending = THREE.NormalBlending;
+      this.innerContourMat.color.set('#ff4d88');
+      this.innerContourMat.blending = THREE.NormalBlending;
+      this.sparkPtsMat.color.set('#e0115f');
+      this.sparkPtsMat.blending = THREE.NormalBlending;
+      this.proposalTextMat.map = this.proposalLightTex;
+    } else {
+      this.floorMat.color.set('#ffffff');
+      this.stoneMat.color.set('#cfc0cf');
+      this.moonMat.color.setRGB(1.45, 1.38, 1.55);
+      this.haloMat.color.set('#c8b6ff');
+      this.haloMat.opacity = 0.16;
+      this.lakeMat.color.set('#13112b');
+      this.cliffMat.color.set('#1b122b');
+      this.towerMat.color.set('#281a3d');
+      this.roofMat.color.set('#3b2259');
+
+      this.outerContourMat.color.setRGB(2.2, 0.55, 1.15);
+      this.outerContourMat.blending = THREE.AdditiveBlending;
+      this.innerContourMat.color.setRGB(2.5, 1.7, 2.1);
+      this.innerContourMat.blending = THREE.AdditiveBlending;
+      this.sparkPtsMat.color.setRGB(2.4, 1.35, 1.85);
+      this.sparkPtsMat.blending = THREE.AdditiveBlending;
+      this.proposalTextMat.map = this.proposalDarkTex;
+    }
+    this.outerContourMat.needsUpdate = true;
+    this.innerContourMat.needsUpdate = true;
+    this.sparkPtsMat.needsUpdate = true;
+    this.proposalTextMat.needsUpdate = true;
   }
 
   triggerTeddyHug() {

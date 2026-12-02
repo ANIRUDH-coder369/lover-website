@@ -164,9 +164,9 @@ export class LoveWorld {
       pmrem.dispose();
     }
 
-    // Twilight indigo-rose starry night sky gradient dome
+    // Twilight indigo-rose starry night sky gradient dome (switches cleanly for light/dark)
     const skyGeom = new THREE.SphereGeometry(55, 32, 24);
-    const skyMat = new THREE.ShaderMaterial({
+    this.skyMat = new THREE.ShaderMaterial({
       side: THREE.BackSide,
       depthWrite: false,
       uniforms: {
@@ -195,27 +195,30 @@ export class LoveWorld {
         }
       `,
     });
-    this.scene.add(new THREE.Mesh(skyGeom, skyMat));
+    this.scene.add(new THREE.Mesh(skyGeom, this.skyMat));
 
-    const ambient = new THREE.AmbientLight('#eed8f2', this.isMobile ? 0.78 : 0.62);
-    this.scene.add(ambient);
+    this.ambientLight = new THREE.AmbientLight(
+      '#eed8f2',
+      this.isMobile ? 0.78 : 0.62
+    );
+    this.scene.add(this.ambientLight);
 
     if (this.isMobile) {
-      const hemi = new THREE.HemisphereLight('#ffe8f2', '#42162e', 0.85);
-      this.scene.add(hemi);
+      this.hemiLight = new THREE.HemisphereLight('#ffe8f2', '#42162e', 0.85);
+      this.scene.add(this.hemiLight);
     }
 
-    const moonLight = new THREE.DirectionalLight('#d7e2ff', 1.45);
-    moonLight.position.set(6, 9, -8);
-    this.scene.add(moonLight);
+    this.moonLight = new THREE.DirectionalLight('#d7e2ff', 1.45);
+    this.moonLight.position.set(6, 9, -8);
+    this.scene.add(this.moonLight);
 
-    const warmFrontLight = new THREE.DirectionalLight('#ffe4d4', 1.25);
-    warmFrontLight.position.set(-4, 5, 8);
-    this.scene.add(warmFrontLight);
+    this.warmFrontLight = new THREE.DirectionalLight('#ffe4d4', 1.25);
+    this.warmFrontLight.position.set(-4, 5, 8);
+    this.scene.add(this.warmFrontLight);
 
-    const roseRim = new THREE.DirectionalLight('#ff4d88', 0.95);
-    roseRim.position.set(-6, 1, -5);
-    this.scene.add(roseRim);
+    this.roseRim = new THREE.DirectionalLight('#ff4d88', 0.95);
+    this.roseRim.position.set(-6, 1, -5);
+    this.scene.add(this.roseRim);
   }
 
   _initEntities(photos) {
@@ -424,6 +427,56 @@ export class LoveWorld {
   setRainEnabled(enabled) {
     this.rainEnabled = enabled;
     this.rainSystem.setEnabled(enabled);
+  }
+
+  setTheme(mode) {
+    const isLight = mode === 'light';
+    if (isLight) {
+      this.skyMat.uniforms.uTop.value.set('#f6bdd6');
+      this.skyMat.uniforms.uMid.value.set('#ffe2ea');
+      this.skyMat.uniforms.uHorizon.value.set('#fff5f8');
+      this.scene.fog.color.set('#ffeaf2');
+      this.scene.fog.density = 0.01;
+      this.ambientLight.color.set('#fff7fa');
+      this.ambientLight.intensity = this.isMobile ? 1.15 : 0.95;
+      if (this.hemiLight) {
+        this.hemiLight.color.set('#ffffff');
+        this.hemiLight.groundColor.set('#f2c2d6');
+        this.hemiLight.intensity = 1.05;
+      }
+      this.moonLight.color.set('#fff3db');
+      this.moonLight.intensity = 1.6;
+      this.warmFrontLight.intensity = 1.4;
+      if (this.bloomPass) {
+        this.bloomPass.threshold = 1.42;
+        this.bloomPass.strength = 0.28;
+      }
+    } else {
+      this.skyMat.uniforms.uTop.value.set('#070414');
+      this.skyMat.uniforms.uMid.value.set('#190b2e');
+      this.skyMat.uniforms.uHorizon.value.set('#2f0e2c');
+      this.scene.fog.color.set('#12061c');
+      this.scene.fog.density = 0.018;
+      this.ambientLight.color.set('#eed8f2');
+      this.ambientLight.intensity = this.isMobile ? 0.78 : 0.62;
+      if (this.hemiLight) {
+        this.hemiLight.color.set('#ffe8f2');
+        this.hemiLight.groundColor.set('#42162e');
+        this.hemiLight.intensity = 0.85;
+      }
+      this.moonLight.color.set('#d7e2ff');
+      this.moonLight.intensity = 1.45;
+      this.warmFrontLight.intensity = 1.25;
+      if (this.bloomPass) {
+        this.bloomPass.threshold = 1.04;
+        this.bloomPass.strength = 0.56;
+      }
+    }
+
+    this.proposalScene.setTheme(isLight);
+    this.rainSystem.setTheme(isLight);
+    this.universe.setTheme(isLight);
+    this.fireworks.setTheme(isLight);
   }
 
   openExperience() {

@@ -107,7 +107,27 @@ export class RainSystem {
 
   setIntensity(value) {
     this.intensity = value;
-    this.rainMat.opacity = Math.min(0.55, 0.34 * value);
+    this.rainMat.opacity = Math.min(0.55, (this.isLight ? 0.42 : 0.34) * value);
+  }
+
+  setTheme(isLight) {
+    this.isLight = isLight;
+    if (isLight) {
+      this.rainMat.color.set('#4c76b8');
+      this.rainMat.blending = THREE.NormalBlending;
+      this.rippleMat.color.set('#d92662');
+      this.rippleMat.blending = THREE.NormalBlending;
+      this.rippleMat.opacity = 0.48;
+    } else {
+      this.rainMat.color.set('#c8dfff');
+      this.rainMat.blending = THREE.AdditiveBlending;
+      this.rippleMat.color.set('#ffd6ea');
+      this.rippleMat.blending = THREE.AdditiveBlending;
+      this.rippleMat.opacity = 0.42;
+    }
+    this.rainMat.needsUpdate = true;
+    this.rippleMat.needsUpdate = true;
+    this.setIntensity(this.intensity);
   }
 
   update(dt) {

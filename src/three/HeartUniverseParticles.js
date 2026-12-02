@@ -58,6 +58,7 @@ const PARTICLE_VERTEX = /* glsl */ `
 `;
 
 const PARTICLE_FRAGMENT = /* glsl */ `
+  uniform float uLightMode;
   varying vec3 vColor;
   varying float vAlpha;
 
@@ -86,7 +87,9 @@ const PARTICLE_FRAGMENT = /* glsl */ `
     float alpha = (core + halo) * vAlpha;
 
     if (alpha < 0.02) discard;
-    gl_FragColor = vec4(vColor * (1.15 + core * 0.5), alpha);
+    vec3 darkCol = vColor * (1.15 + core * 0.5);
+    vec3 lightCol = mix(vec3(0.84, 0.07, 0.34), vec3(1.0, 0.42, 0.62), core);
+    gl_FragColor = vec4(mix(darkCol, lightCol, uLightMode), alpha);
   }
 `;
 
@@ -250,6 +253,7 @@ export class HeartUniverseParticles {
         uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) },
         uBeat: { value: 0 },
         uSizeFactor: { value: this.isMobile ? 16.5 : 25.0 },
+        uLightMode: { value: 0 },
         uWeights: { value: this.weights },
         uForeverWeight: { value: this.foreverWeight },
       },
@@ -274,6 +278,14 @@ export class HeartUniverseParticles {
 
   setPixelRatio(pr) {
     this.material.uniforms.uPixelRatio.value = Math.min(pr, 2);
+  }
+
+  setTheme(isLight) {
+    this.material.uniforms.uLightMode.value = isLight ? 1 : 0;
+    this.material.blending = isLight
+      ? THREE.NormalBlending
+      : THREE.AdditiveBlending;
+    this.material.needsUpdate = true;
   }
 
   update(dt, elapsed, beat) {
