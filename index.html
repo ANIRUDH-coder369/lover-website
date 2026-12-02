@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="theme-color" content="#12030e" />
+    <meta
+      name="description"
+      content="An interactive 3D love heart sanctuary crafted with memories, glowing hearts, and love notes."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="For My Forever Love ♥" />
+    <meta
+      property="og:description"
+      content="Every beat of this 3D heart belongs only to you."
+    />
+    <meta property="og:image" content="/photos/photo-12.jpg" />
+    <link rel="icon" type="image/svg+xml" href="/heart.svg" />
+    <title>For My Forever Love ♥</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <canvas id="love-canvas" aria-label="Interactive 3D Love Heart Universe"></canvas>
+
+    <!-- Intro Overlay (keeps center clear for the beating 3D crystal heart) -->
+    <section id="intro-overlay" class="intro-overlay">
+      <div class="intro-top">
+        <span class="eyebrow">♥ A Little Universe Made Just For You</span>
+        <h1 id="intro-title">For My Forever Love</h1>
+        <p id="intro-subtitle">Every beat of this heart belongs only to you.</p>
+      </div>
+
+      <div class="intro-bottom">
+        <button id="open-heart-btn" class="cta-heart-btn" type="button">
+          <span class="cta-heart-icon">♥</span>
+          <span>Open My Heart</span>
+        </button>
+        <p class="intro-note">Sound &amp; 3D animations activate gently when opened</p>
+      </div>
+    </section>
+
+    <!-- Main HUD -->
+    <header id="hud-top" class="hud-top hidden">
+      <div class="brand-cluster">
+        <div class="brand-title-row">
+          <span class="live-heart-dot" aria-hidden="true">♥</span>
+          <h2 id="hud-title">For My Love</h2>
+          <span id="love-counter-pill" class="stat-pill" title="Hearts sent in this session">
+            ♥ <span id="love-count-val">0</span>
+          </span>
+        </div>
+        <div class="brand-sub-row">
+          <span id="hud-headline">Every Beat Belongs To You</span>
+          <span class="dot-sep">•</span>
+          <span id="together-timer" class="together-timer"></span>
+        </div>
+      </div>
+
+      <nav class="hud-actions" aria-label="Romantic controls">
+        <button id="btn-send-love" class="glass-btn primary" type="button" title="Send a cascade of 3D hearts">
+          ♥ Send Love
+        </button>
+        <button id="btn-big-photos" class="glass-btn" type="button" title="View her photos big & crystal clear">
+          🖼 Big Photos
+        </button>
+        <button id="btn-letter" class="glass-btn" type="button" title="Read your love letter">
+          ✉ Letter
+        </button>
+        <button id="btn-customize" class="glass-btn" type="button" title="Personalize names, date, letter & captions">
+          ✎ Customize
+        </button>
+        <button id="btn-rain" class="glass-btn" type="button" aria-pressed="true" title="Toggle romantic 3D rain">
+          🌧 Rain: On
+        </button>
+        <button id="btn-music" class="glass-btn" type="button" aria-pressed="false" title="Toggle Yad Lagla background music">
+          ♪ Yad Lagla: Off
+        </button>
+        <button id="btn-reset" class="glass-btn icon-only" type="button" title="Reset camera view">
+          ⛶
+        </button>
+      </nav>
+    </header>
+
+    <!-- Bottom Chapter Navigation -->
+    <footer id="hud-bottom" class="hud-bottom hidden">
+      <div id="interaction-hint" class="interaction-hint">
+        Drag to orbit • Click the teddy, ring box, card, or portraits • Tap sky for 3D hearts
+      </div>
+
+      <div class="chapter-dock" role="tablist" aria-label="3D Heart Animation Modes">
+        <button class="chapter-tab active" data-mode="forever" role="tab" aria-selected="true" type="button">
+          <span class="tab-icon">💍</span>
+          <span class="tab-label">Forever</span>
+        </button>
+        <button class="chapter-tab" data-mode="sanctuary" role="tab" aria-selected="false" type="button">
+          <span class="tab-icon">♥</span>
+          <span class="tab-label">Heartbeat</span>
+        </button>
+        <button class="chapter-tab" data-mode="galaxy" role="tab" aria-selected="false" type="button">
+          <span class="tab-icon">✦</span>
+          <span class="tab-label">Heart Wall</span>
+        </button>
+        <button class="chapter-tab" data-mode="rain" role="tab" aria-selected="false" type="button">
+          <span class="tab-icon">❀</span>
+          <span class="tab-label">Heart Rain</span>
+        </button>
+        <button class="chapter-tab" data-mode="fireworks" role="tab" aria-selected="false" type="button">
+          <span class="tab-icon">✺</span>
+          <span class="tab-label">Forever Sky</span>
+        </button>
+      </div>
+    </footer>
+
+    <!-- Focused Photo Memory Card -->
+    <aside id="memory-card" class="memory-card hidden" aria-live="polite">
+      <div class="memory-meta">
+        <span id="memory-index">MEMORY 01 / 12</span>
+        <div class="memory-meta-actions">
+          <button id="memory-expand-btn" class="glass-btn small" type="button" title="Open full big view">⤢ Big</button>
+          <button id="memory-close-btn" class="close-x" type="button" aria-label="Close memory view">✕</button>
+        </div>
+      </div>
+      <div id="memory-preview-wrap" class="memory-preview-wrap" title="Click for full big view">
+        <img id="memory-preview-img" src="/photos/photo-01.jpg" alt="Memory portrait" />
+      </div>
+      <h3 id="memory-title">Emerald Grace</h3>
+      <p id="memory-caption"></p>
+      <div class="memory-controls">
+        <button id="memory-prev" class="glass-btn small" type="button">← Prev</button>
+        <button id="memory-kiss" class="glass-btn primary small" type="button">♥ Send Kiss</button>
+        <button id="memory-next" class="glass-btn small" type="button">Next →</button>
+      </div>
+    </aside>
+
+    <!-- Fullscreen Big & Clear Photo Lightbox -->
+    <div id="big-photo-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="big-photo-title">
+      <div class="modal-card big-photo-card">
+        <button id="big-photo-close" class="close-x modal-close" type="button" aria-label="Close photo viewer">✕</button>
+        <span id="big-photo-index" class="modal-eyebrow">MEMORY 01 / 12</span>
+        <div class="big-photo-frame">
+          <img id="big-photo-img" src="/photos/photo-01.jpg" alt="Memory portrait full view" />
+        </div>
+        <h3 id="big-photo-title">Emerald Grace</h3>
+        <p id="big-photo-caption" class="big-photo-caption"></p>
+        <div class="big-photo-controls">
+          <button id="big-photo-prev" class="glass-btn" type="button">← Previous</button>
+          <button id="big-photo-kiss" class="glass-btn primary" type="button">♥ Send Love Burst</button>
+          <button id="big-photo-next" class="glass-btn" type="button">Next →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Love Letter Modal -->
+    <div id="letter-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="letter-heading">
+      <div class="modal-card letter-card">
+        <button id="letter-close" class="close-x modal-close" type="button" aria-label="Close love letter">✕</button>
+        <div class="wax-seal" aria-hidden="true">♥</div>
+        <span class="modal-eyebrow">Sealed With All My Heart</span>
+        <h3 id="letter-heading">My Dearest Love</h3>
+        <div id="letter-body-display" class="letter-body"></div>
+        <div class="letter-footer">
+          <div id="letter-signature" class="letter-signature">Forever yours</div>
+          <button id="letter-shower-btn" class="glass-btn primary" type="button">
+            ♥ Shower With Hearts
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Customize Modal -->
+    <div id="customize-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="customize-heading">
+      <div class="modal-card customize-card">
+        <button id="customize-close" class="close-x modal-close" type="button" aria-label="Close customize panel">✕</button>
+        <span class="modal-eyebrow">Make It Truly Hers</span>
+        <h3 id="customize-heading">Personalize Love Sanctuary</h3>
+
+        <form id="customize-form" class="customize-form">
+          <div class="form-grid">
+            <label>
+              <span>Her Name</span>
+              <input id="input-her-name" type="text" maxlength="40" placeholder="e.g. Ananya" />
+            </label>
+            <label>
+              <span>Your Name</span>
+              <input id="input-your-name" type="text" maxlength="40" placeholder="e.g. Aarav" />
+            </label>
+            <label>
+              <span>Together Since (Optional)</span>
+              <input id="input-date" type="date" />
+            </label>
+            <label>
+              <span>Romantic Headline</span>
+              <input id="input-headline" type="text" maxlength="60" />
+            </label>
+          </div>
+
+          <label class="full-width">
+            <span>Love Letter</span>
+            <textarea id="input-letter" rows="5"></textarea>
+          </label>
+
+          <div class="song-section">
+            <div class="captions-header">Background Song — Yad Lagla (YouTube / MP3)</div>
+            <label class="full-width">
+              <span>YouTube Song Link</span>
+              <input id="input-youtube-url" type="url" placeholder="https://youtu.be/UjbrP2WfS6I" />
+            </label>
+            <div class="song-picker-row">
+              <label class="glass-btn small file-pick-btn">
+                <span>♪ Or Choose Local MP3</span>
+                <input id="input-song-file" type="file" accept="audio/*" hidden />
+              </label>
+              <span id="song-status-label" class="song-status">Linked: 8D Audio - Yad Lagla (YouTube)</span>
+            </div>
+          </div>
+
+          <div class="captions-section">
+            <div class="captions-header">Photo Captions (12 Memories)</div>
+            <div id="captions-list" class="captions-list"></div>
+          </div>
+
+          <div class="form-actions">
+            <button id="btn-reset-defaults" class="glass-btn" type="button">Reset Defaults</button>
+            <div class="form-actions-right">
+              <button id="btn-copy-link" class="glass-btn" type="button">Copy Share Link</button>
+              <button class="glass-btn primary" type="submit">Save &amp; Apply ♥</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Compact YouTube Song Mini-Player (required in DOM for clean audio playback) -->
+    <div id="yt-dock" class="yt-dock minimized hidden-dock">
+      <div class="yt-dock-bar">
+        <span>♪ Yad Lagla (8D)</span>
+        <button id="yt-dock-toggle" class="yt-toggle-btn" type="button" title="Show or hide mini video">Show</button>
+      </div>
+      <div class="yt-frame-wrap">
+        <div id="yt-player-mount"></div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

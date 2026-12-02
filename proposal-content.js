@@ -1,0 +1,31 @@
+// Personalize this separate proposal experience here. Photos remain replaceable
+// through their `src` values; captions and names are kept together in this file.
+export const PROPOSAL_CONTENT = {
+  herName: 'My Love',
+  yourName: 'Yours Forever',
+  openingTitle: 'One heart<br /><em>found another.</em>',
+  openingBody: 'A quiet little world has been waiting for you.',
+  gardenTitle: 'A world that blooms<br /><em>when you are near.</em>',
+  gardenBody: 'Every path in it leads to the person I would choose, every time.',
+  memoriesTitle: 'Every little moment<br /><em>became my favorite.</em>',
+  memoriesBody: 'These are a few pieces of the story I get to share with you.',
+  proposalLead: 'From all the people in this world...',
+  proposalBody: 'You are the person my heart chooses, every single day.',
+  question: 'Will you be mine forever?',
+  finalMessage: 'You just made my universe complete.',
+  maybeMessage: 'Take all the time you need. Whatever your answer, I’m grateful for you and for every moment we share.',
+  memories: [
+    { src: '/photos/photo-01.jpg', title: 'Emerald Grace', caption: 'Every shade of green dims beside the warmth in your smile.' },
+    { src: '/photos/photo-02.jpg', title: 'Fearless & Radiant', caption: 'Cool shades, bold spirit, and effortlessly stealing my heart.' },
+    { src: '/photos/photo-03.jpg', title: 'Golden Shyness', caption: 'That quiet smile is my favorite sight in the universe.' },
+    { src: '/photos/photo-04.jpg', title: 'Crimson Poetry', caption: 'You turn ordinary days into something softly magical.' },
+    { src: '/photos/photo-05.jpg', title: 'Among The Blooms', caption: 'Even the garden seems to lean a little closer when you pass.' },
+    { src: '/photos/photo-06.jpg', title: 'Unforgettable', caption: 'My eyes always find you first in every crowd.' },
+    { src: '/photos/photo-07.jpg', title: 'Royal Elegance', caption: 'Your grace has never needed a crown.' },
+    { src: '/photos/photo-08.jpg', title: 'Music In Your Bangles', caption: 'Every tiny chime feels like a song written just for you.' },
+    { src: '/photos/photo-09.jpg', title: 'Mehndi & Sunlight', caption: 'Some things fade; my love for you only grows.' },
+    { src: '/photos/photo-10.jpg', title: 'Pure Sunshine', caption: 'You are the brightest, calmest place in my heart.' },
+    { src: '/photos/photo-11.jpg', title: 'Timeless Classic', caption: 'You make every moment slow down and stay.' },
+    { src: '/photos/photo-12.jpg', title: 'Blush & Forever', caption: 'One look at you still makes my heart skip a beat.' },
+  ],
+};

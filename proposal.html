@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#08050d" />
+    <meta name="description" content="A little universe, made for one very special person." />
+    <title>Somewhere in this universe…</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet" />
+  </head>
+  <body class="proposal-page">
+    <canvas id="proposal-canvas" aria-label="Interactive romantic 3D universe"></canvas>
+    <div class="film-grain" aria-hidden="true"></div>
+
+    <div class="sound-control">
+      <button id="sound-toggle" class="sound-button" type="button" aria-pressed="false">
+        <span class="sound-icon" aria-hidden="true">♫</span><span id="sound-label">Sound off</span>
+      </button>
+    </div>
+
+    <main id="story" class="story story-intro" aria-live="polite">
+      <div class="story-kicker"><span class="kicker-line"></span><span id="chapter-label">A little universe, just for you</span><span class="kicker-line"></span></div>
+      <div class="story-copy">
+        <p id="story-overline" class="story-overline">Somewhere in this universe...</p>
+        <h1 id="story-title">One heart<br /><em>found another.</em></h1>
+        <p id="story-body" class="story-body">A quiet little world has been waiting for you.</p>
+      </div>
+      <div id="story-actions" class="story-actions">
+        <button id="enter-button" class="primary-button" type="button"><span>Enter my world</span><span class="button-heart" aria-hidden="true">♥</span></button>
+        <span class="gesture-hint">Best experienced with sound on · headphones optional</span>
+      </div>
+      <div id="proposal-actions" class="proposal-actions is-hidden">
+        <button id="yes-button" class="primary-button yes-button" type="button"><span>Yes, forever</span><span class="button-heart" aria-hidden="true">♥</span></button>
+        <button id="think-button" class="quiet-button" type="button">Let me think ♡</button>
+      </div>
+      <div id="chapter-actions" class="chapter-actions is-hidden">
+        <button id="continue-button" class="primary-button" type="button"><span>Walk with me</span><span class="button-arrow" aria-hidden="true">↗</span></button>
+      </div>
+      <div id="memory-hint" class="memory-hint is-hidden">Tap a floating memory to open it</div>
+      <div class="story-progress" aria-label="Story progress"><span id="progress-fill"></span></div>
+    </main>
+
+    <aside id="memory-card" class="memory-card is-hidden" role="dialog" aria-modal="true" aria-labelledby="memory-title">
+      <button id="memory-close" class="memory-close" type="button" aria-label="Close memory">×</button>
+      <span class="memory-index" id="memory-index">MEMORY 01</span>
+      <h2 id="memory-title">A favorite moment</h2>
+      <p id="memory-caption"></p>
+      <div class="memory-navigation"><button id="memory-previous" type="button">← Previous</button><button id="memory-next" type="button">Next →</button></div>
+    </aside>
+
+    <div id="toast" class="toast is-hidden" role="status" aria-live="polite"></div>
+    <p class="corner-signature" id="signature"></p>
+    <script type="module" src="/proposal-main.js"></script>
+  </body>
+</html>
